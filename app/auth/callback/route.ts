@@ -1,0 +1,3 @@
+import {database} from '@/lib/supabase';
+import {NextResponse} from 'next/server';
+export async function GET(req:Request){const url=new URL(req.url);const db=await database();const code=url.searchParams.get('code');const token=url.searchParams.get('token_hash');const type=url.searchParams.get('type');if(db&&code){const {error}=await db.auth.exchangeCodeForSession(code);if(error)return new Response('Invalid or expired authentication link. Request a new link.',{status:400});}else if(db&&token&&(type==='invite'||type==='recovery')){const {error}=await db.auth.verifyOtp({token_hash:token,type});if(error)return new Response('Invalid or expired authentication link. Request a new link.',{status:400});}return NextResponse.redirect(new URL('/',url.origin));}

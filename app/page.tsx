@@ -1,0 +1,4 @@
+import {database} from '@/lib/supabase';
+import Workspace from '@/components/workspace';
+export const dynamic='force-dynamic';
+export default async function Page(){const db=await database();if(!db)return <Workspace configured={false}/>;const {data:{user}}=await db.auth.getUser();if(!user)return <Workspace configured signedIn={false}/>;const {data:member}=await db.from('memberships').select('*').eq('user_id',user.id).eq('active',true).single();if(!member)return <Workspace configured signedIn denied/>;const tables=['sites','shifts','attendance_events','shift_reports','handovers','announcements','memberships','site_closures','cash_balances'];const records=await Promise.all(tables.map(async t=>{const {data}=await db.from(t).select('*');return [t,data??[]]}));return <Workspace configured signedIn userId={user.id} role={member.role} records={Object.fromEntries(records)}/>;}
