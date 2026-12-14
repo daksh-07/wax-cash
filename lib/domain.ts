@@ -1,0 +1,6 @@
+export const money=(c:number)=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(c/100);
+export const businessDate=(date:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+export function reconcile(bottles:number,price:number,cash:number,card:number){for(const n of [bottles,price,cash,card])if(!Number.isSafeInteger(n)||n<0)throw Error('Use non-negative integer amounts');const expected=bottles*price;return {expected,recorded:cash+card,variance:cash+card-expected};}
+export function locationStatus(accuracy:number|null,distance:number|null,radius:number){if(accuracy===null||distance===null)return 'unavailable';if(accuracy>100)return 'uncertain';return distance+accuracy<=radius?'within':distance-accuracy>radius?'outside':'uncertain';}
+export function distanceMetres(a:number,b:number,c:number,d:number){const rad=Math.PI/180;const x=Math.sin((c-a)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((d-b)*rad/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+export function nextAttendance(active:boolean,event:string){if(event==='in'&&active)throw Error('Already clocked in');if(event==='out'&&!active)throw Error('Clock in first');return event==='in';}
